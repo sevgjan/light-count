@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewModelScope
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.LightScreen
@@ -53,9 +54,11 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, HomeVi
         val counters by store.counters.collectAsState(initial = emptyList())
 
         fun addNew() {
-            navigateTo(screenFactory = { TextEditorScreen(it, title = "Counter name") }) { name ->
-                viewModel.add(name) { counter ->
-                    navigateTo(screenFactory = { CounterScreen(it, store, counter.id) })
+            editText(title = "Counter name", text = "", singleLine = true, submitLabel = "DONE") { result ->
+                if (result is LightTextEditResult.Submitted) {
+                    viewModel.add(result.text) { counter ->
+                        navigateTo(screenFactory = { CounterScreen(it, store, counter.id) })
+                    }
                 }
             }
         }
